@@ -2,7 +2,7 @@
 
 基于 [Shirone](https://github.com/LyraVoid/Shirone) 的个人主页。保留主题原有的二次元视觉、圆体、卡片、双侧栏与响应式导航，使用庄方宜《雨停的瞬间》横幅。
 
-目前展示两个维护中的项目：**LunexSU** 与 **NekoKEM**。项目说明、关于页及联系方式可在源文件中维护。此次重建以保留预览及公开项目资料为依据，正文重新整理，不是丢失源码的逐字恢复。
+目前展示两个维护中的项目：**LunexSU** 与 **NekoKEM**。项目说明、关于页及联系方式可在源文件中维护。
 
 ## 本地开发
 
@@ -47,11 +47,9 @@ pnpm test:personal
 
 评论、音乐、访问追踪及示例功能页面已关闭，示例相册和音频不随本个人站分发。上游 Markdown 示例保留为草稿，以维持主题文档与语法清单的引用关系。
 
-## 发布边界
+## 发布
 
-此分支没有部署操作，不修改 main、Cloudflare、DNS 或邮件路由。`wrangler.jsonc` 仅准备静态输出目录 `dist`，保留原 Worker 名称，禁用 preview URLs 与 observability；没有自动部署工作流。`robots.txt` 允许全站抓取并指向 `https://www.shixiaoshi0417.com/` 的 sitemap，响应头不再带 noindex。
-
-现有 Workers 测试地址只是沿用原仓库配置，本次未验证其线上状态；正式域名未绑定。若未来发布，先确认图片使用许可及域名，再单独执行获授权的部署。
+正式地址是 `https://www.shixiaoshi0417.com/`。Cloudflare 已连接本仓库，`main` 有新提交就会自动构建并上线，改动请先走分支。`wrangler.jsonc` 指定静态输出目录 `dist` 和 Worker 名称，禁用 preview URLs 与 observability；仓库内没有 GitHub Actions 部署工作流。`robots.txt` 允许全站抓取并指向 `https://www.shixiaoshi0417.com/` 的 sitemap，响应头不再带 noindex。
 
 ## 版权
 
