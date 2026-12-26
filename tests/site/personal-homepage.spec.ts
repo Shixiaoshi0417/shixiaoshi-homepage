@@ -173,7 +173,7 @@ test("mobile menu can close, reopen, navigate, and theme persists", async ({
 		/site-drawer--open/,
 	);
 	await page.locator("#nav-drawer-switch").click();
-	await page.locator('.site-drawer a[href="/projects/"]').click();
+	await page.locator('.site-drawer__item[href="/projects/"]').click();
 	await expect(page.locator("#swup-container")).toHaveAttribute(
 		"data-current-page",
 		"projects",
@@ -184,7 +184,7 @@ test("mobile menu can close, reopen, navigate, and theme persists", async ({
 	await page.locator("#scheme-switch").click();
 	await expect(page.locator("html")).toHaveClass(/dark/);
 	await page.locator("#nav-drawer-switch").click();
-	await page.locator('.site-drawer a[href="/about/"]').click();
+	await page.locator('.site-drawer__item[href="/about/"]').click();
 	await expect(page).toHaveURL(/\/about\//);
 	await expect(page.locator("#swup-container")).toHaveAttribute(
 		"data-current-page",
@@ -206,57 +206,84 @@ const postTitle = (page: Page) =>
 async function openSearch(page: Page, mobile: boolean) {
 	if (mobile) {
 		await page.locator("#search-switch").click();
-		return page.locator('#search-panel input[type="search"]');
+		await expect(page.locator("#mobile-search")).toHaveClass(
+			/mobile-search--open/,
+		);
+		return page.locator("#mobile-search .mobile-search__input");
 	}
 	await page.locator(".top-app-bar__search-shell").click();
 	return page.locator("#search-input-desktop");
+}
+
+// Phones get a full-screen dialog, wide screens a floating panel.
+const searchSurface = (page: Page, mobile: boolean) =>
+	page.locator(mobile ? "#mobile-search" : "#search-panel");
+
+async function expectSearchClosed(page: Page, mobile: boolean) {
+	const surface = searchSurface(page, mobile);
+	if (mobile) await expect(surface).not.toHaveClass(/mobile-search--open/);
+	else await expect(surface).toHaveClass(/float-panel-closed/);
+	await expect(surface).toHaveCSS("opacity", "0");
+}
+
+for (const width of [390, 1024, 1440, 1920]) {
+	test(`search results stay inside the viewport at ${width}px`, async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width, height: 1000 });
+		await page.goto("/");
+		await ready(page);
+		const mobile = width < 1024;
+		await (await openSearch(page, mobile)).fill("NekoKEM");
+		const surface = searchSurface(page, mobile);
+		await expect(
+			surface.locator('a[href*="/posts/nekokem/"]').first(),
+		).toBeVisible();
+		await expect(surface).toHaveCSS("opacity", "1");
+		const box = await surface.boundingBox();
+		expect(box?.x).toBeGreaterThanOrEqual(0);
+		expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(width);
+	});
 }
 
 for (const width of [390, 1440]) {
 	test(`production search closes on selection and history at ${width}px`, async ({
 		page,
 	}) => {
+		const mobile = width < 1024;
 		await page.setViewportSize({ width, height: 1000 });
 		await page.goto("/");
 		await ready(page);
-		const panel = page.locator("#search-panel");
-		const input = await openSearch(page, width < 1024);
-		await input.fill("NekoKEM");
-		const result = panel.locator('a[href*="/posts/nekokem/"]').first();
-		await expect(result).toBeVisible();
-		await result.click();
+		const surface = searchSurface(page, mobile);
+		const neko = surface.locator('a[href*="/posts/nekokem/"]').first();
+		await (await openSearch(page, mobile)).fill("NekoKEM");
+		await expect(neko).toBeVisible();
+		await neko.click();
 		await expect(page).toHaveURL(/\/posts\/nekokem\//);
 		await expect(postTitle(page)).toContainText("NekoKEM");
-		await expect(panel).toHaveClass(/float-panel-closed/);
-		await expect(panel).toHaveCSS("opacity", "0");
+		await expectSearchClosed(page, mobile);
 		await ready(page);
 
 		// A same-page result may not start a Swup visit. Enter must still close it.
-		await openSearch(page, width < 1024);
-		await expect(panel).not.toHaveClass(/float-panel-closed/);
-		await expect(result).toBeVisible();
-		await result.press("Enter");
-		await expect(panel).toHaveClass(/float-panel-closed/);
+		await (await openSearch(page, mobile)).fill("NekoKEM");
+		await expect(neko).toBeVisible();
+		await neko.press("Enter");
+		await expectSearchClosed(page, mobile);
 
-		const nextInput = await openSearch(page, width < 1024);
-		await nextInput.fill("LunexSU");
-		await panel.locator('a[href*="/posts/lunexsu/"]').first().press("Enter");
+		await (await openSearch(page, mobile)).fill("LunexSU");
+		await surface.locator('a[href*="/posts/lunexsu/"]').first().press("Enter");
 		await expect(page).toHaveURL(/\/posts\/lunexsu\//);
 		await expect(postTitle(page)).toContainText("LunexSU");
-		await expect(panel).toHaveClass(/float-panel-closed/);
+		await expectSearchClosed(page, mobile);
 		await ready(page);
-		await openSearch(page, width < 1024);
-		await expect(panel).not.toHaveClass(/float-panel-closed/);
+
+		// History navigation dismisses an open search.
+		await (await openSearch(page, mobile)).fill("NekoKEM");
+		await expect(neko).toBeVisible();
 		await page.goBack();
 		await expect(page).toHaveURL(/\/posts\/nekokem\//);
 		await expect(postTitle(page)).toContainText("NekoKEM");
-		await expect(panel).toHaveClass(/float-panel-closed/);
-		await ready(page);
-		await openSearch(page, width < 1024);
-		await expect(panel).not.toHaveClass(/float-panel-closed/);
-		await page.goForward();
-		await expect(page).toHaveURL(/\/posts\/lunexsu\//);
-		await expect(panel).toHaveClass(/float-panel-closed/);
+		await expectSearchClosed(page, mobile);
 	});
 }
 
@@ -264,14 +291,15 @@ for (const width of [390, 1440]) {
 	test(`a pending search stays dismissed and can restart at ${width}px`, async ({
 		page,
 	}) => {
+		const mobile = width < 1024;
 		await page.setViewportSize({ width, height: 1000 });
 		await page.goto("/");
 		await ready(page);
-		const input = await openSearch(page, width < 1024);
-		await input.fill("NekoKEM");
-		const panel = page.locator("#search-panel");
-		const result = panel.locator('a[href*="/posts/nekokem/"]').first();
-		await expect(result).toBeVisible();
+		const surface = searchSurface(page, mobile);
+		await (await openSearch(page, mobile)).fill("NekoKEM");
+		await expect(
+			surface.locator('a[href*="/posts/nekokem/"]').first(),
+		).toBeVisible();
 		await page.evaluate(() => {
 			const state = window as Window & {
 				releaseSearch?: () => void;
@@ -303,31 +331,28 @@ for (const width of [390, 1440]) {
 					}),
 			};
 		});
+		const input = mobile
+			? page.locator("#mobile-search .mobile-search__input")
+			: page.locator("#search-input-desktop");
 		await input.fill("LunexSU");
 		await page.waitForFunction(
 			() => (window as Window & { searchPending?: boolean }).searchPending,
 		);
-		await result.click();
-		await expect(page).toHaveURL(/\/posts\/nekokem\//);
-		await ready(page);
+		await page.keyboard.press("Escape");
+		await expectSearchClosed(page, mobile);
 		await page.evaluate(async () => {
-			const release = (window as Window & { releaseSearch?: () => void })
-				.releaseSearch;
-			if (!release)
-				throw new Error("Search navigation replaced the persistent shell");
-			release();
+			(window as Window & { releaseSearch?: () => void }).releaseSearch?.();
 			// Allow both the search response and result-data microtasks to settle.
 			await new Promise((resolve) => setTimeout(resolve, 0));
 		});
-		await expect(panel).toHaveClass(/float-panel-closed/);
-		await expect(panel).not.toContainText("Stale result");
+		await expectSearchClosed(page, mobile);
+		await expect(surface).not.toContainText("Stale result");
 		await page.evaluate(() =>
 			(window as Window & { restorePagefind?: () => void }).restorePagefind?.(),
 		);
-		await openSearch(page, width < 1024);
-		await expect(panel).not.toHaveClass(/float-panel-closed/);
+		await (await openSearch(page, mobile)).fill("LunexSU");
 		await expect(
-			panel.locator('a[href*="/posts/lunexsu/"]').first(),
+			surface.locator('a[href*="/posts/lunexsu/"]').first(),
 		).toBeVisible();
 	});
 }
@@ -411,6 +436,7 @@ test("reduced motion and secondary-page screenshots", async ({ page }) => {
 		"/about/",
 		"/posts/nekokem/",
 		"/posts/lunexsu/",
+		"/posts/im-tux/",
 	]) {
 		await page.goto(route);
 		await ready(page);

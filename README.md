@@ -23,7 +23,7 @@ pnpm build
 pnpm preview --host 127.0.0.1 --port 4321 --ignore-lock
 ```
 
-打开 http://127.0.0.1:4321 。Windows 可使用 `pnpm.cmd`。开发模式会显示上游草稿演示文章，生产构建只发布两篇个人项目文章。验收和截图以生产预览为准。
+打开 http://127.0.0.1:4321 。Windows 可使用 `pnpm.cmd`。开发模式会显示上游草稿演示文章，生产构建只发布个人文章（两篇项目介绍和一篇短篇）。验收和截图以生产预览为准。
 
 ## 浏览器验收
 
@@ -41,6 +41,7 @@ pnpm test:personal
 - `src/config/profileConfig.ts`：头像、简介、GitHub 与邮箱。
 - `src/data/projects.ts`：两个项目卡片。
 - `src/content/posts/nekokem.md`、`lunexsu.md`：项目文章。
+- `src/content/posts/im-tux.md`：短篇《I'm Tux. I Wanna Be Root.》，署名 shixiaoshi。
 - `src/content/spec/about.md`：关于页与图片来源。
 - `src/config/sidebarConfig.ts`：侧栏组件。
 - `ASSET_SOURCES.md`：素材来源、主题许可证与待核实授权。
@@ -53,6 +54,6 @@ pnpm test:personal
 
 ## 版权
 
-Shirone 主题代码基于 MIT，保留原始 `LICENSE`、作者和主题署名，源版本为 `0db6a65e4f6e70e1de71e17952ecce00042b326c`（2.0.6）。上游说明保存在 `README.shirone.md`。
+Shirone 主题代码基于 MIT，保留原始 `LICENSE`、作者和主题署名，源版本为 `ca1649d68ab8935cde8b6c843efb425dcc7f860c`（2.2.0）。上游说明保存在 `README.shirone.md`。
 
 MIT 不覆盖个人文章、头像、第三方插画、音乐或其他独立素材。个人内容未在本次迁移中另行授予开源许可证。庄方宜横幅的公开使用及再分发许可尚未核实，请参阅 `ASSET_SOURCES.md`。
