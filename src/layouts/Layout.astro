@@ -72,6 +72,8 @@ const initialPage =
 // integration's `updateConfig()` — Astro snapshots the build origin in the
 // build constructor before the `astro:config:setup` hook runs. Derive the
 // absolute URL from `Astro.site` ourselves so og/twitter URLs stay correct.
+// Query strings are dropped on purpose: views such as `/archive/?tag=…` are
+// client-side filters of the same page and must share its canonical URL.
 const canonicalUrl = new URL(
 	canonical ?? Astro.url.pathname,
 	Astro.site ?? Astro.url,
