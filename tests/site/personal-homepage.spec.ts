@@ -199,6 +199,10 @@ test("mobile menu can close, reopen, navigate, and theme persists", async ({
 	});
 });
 
+// The theme renders the post title as a styled block, not as an h1.
+const postTitle = (page: Page) =>
+	page.locator('#swup-container [data-pagefind-meta="title"]');
+
 async function openSearch(page: Page, mobile: boolean) {
 	if (mobile) {
 		await page.locator("#search-switch").click();
@@ -222,9 +226,7 @@ for (const width of [390, 1440]) {
 		await expect(result).toBeVisible();
 		await result.click();
 		await expect(page).toHaveURL(/\/posts\/nekokem\//);
-		await expect(page.locator("#swup-container h1").first()).toContainText(
-			"NekoKEM",
-		);
+		await expect(postTitle(page)).toContainText("NekoKEM");
 		await expect(panel).toHaveClass(/float-panel-closed/);
 		await expect(panel).toHaveCSS("opacity", "0");
 		await ready(page);
@@ -240,18 +242,14 @@ for (const width of [390, 1440]) {
 		await nextInput.fill("LunexSU");
 		await panel.locator('a[href*="/posts/lunexsu/"]').first().press("Enter");
 		await expect(page).toHaveURL(/\/posts\/lunexsu\//);
-		await expect(page.locator("#swup-container h1").first()).toContainText(
-			"LunexSU",
-		);
+		await expect(postTitle(page)).toContainText("LunexSU");
 		await expect(panel).toHaveClass(/float-panel-closed/);
 		await ready(page);
 		await openSearch(page, width < 1024);
 		await expect(panel).not.toHaveClass(/float-panel-closed/);
 		await page.goBack();
 		await expect(page).toHaveURL(/\/posts\/nekokem\//);
-		await expect(page.locator("#swup-container h1").first()).toContainText(
-			"NekoKEM",
-		);
+		await expect(postTitle(page)).toContainText("NekoKEM");
 		await expect(panel).toHaveClass(/float-panel-closed/);
 		await ready(page);
 		await openSearch(page, width < 1024);
@@ -344,7 +342,7 @@ test("late Pagefind initialization cannot restart a dismissed search", async ({
 	await expect(
 		page.locator('#search-panel a[href*="/posts/nekokem/"]').first(),
 	).toBeVisible();
-	await page.locator('#navbar a[href="/about/"]').click();
+	await page.locator('#navbar a[data-nav-key="about"]').click();
 	await expect(page.locator("#swup-container")).toHaveAttribute(
 		"data-current-page",
 		"about",
@@ -388,7 +386,7 @@ test("late Pagefind initialization cannot restart a dismissed search", async ({
 			((window as Window & { pagefindLoadCalls?: number }).pagefindLoadCalls ??
 				0) >= 1,
 	);
-	await page.locator('#navbar a[href="/projects/"]').click();
+	await page.locator('#navbar a[data-nav-key="projects"]').click();
 	await expect(page.locator("#swup-container")).toHaveAttribute(
 		"data-current-page",
 		"projects",

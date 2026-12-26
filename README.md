@@ -55,6 +55,6 @@ pnpm test:personal
 
 ## 版权
 
-Shirone 主题代码基于 MIT，保留原始 `LICENSE`、作者和主题署名，源版本为 `25fb1a817c579b87bbd2350ef4b4594131411624`。上游说明保存在 `README.shirone.md`。
+Shirone 主题代码基于 MIT，保留原始 `LICENSE`、作者和主题署名，源版本为 `0db6a65e4f6e70e1de71e17952ecce00042b326c`（2.0.6）。上游说明保存在 `README.shirone.md`。
 
 MIT 不覆盖个人文章、头像、第三方插画、音乐或其他独立素材。个人内容未在本次迁移中另行授予开源许可证。庄方宜横幅的公开使用及再分发许可尚未核实，请参阅 `ASSET_SOURCES.md`。
