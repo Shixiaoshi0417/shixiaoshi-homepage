@@ -2,7 +2,7 @@
 
 基于 [Shirone](https://github.com/LyraVoid/Shirone) 的个人主页。保留主题原有的二次元视觉、圆体、卡片、双侧栏与响应式导航，使用庄方宜《雨停的瞬间》横幅。
 
-目前展示两个维护中的项目：**LunexSU** 与 **NekoKEM**。项目说明、关于页及联系方式可在源文件中维护。此次重建以保留预览及公开项目资料为依据，正文重新整理，不是丢失源码的逐字恢复。
+目前展示两个维护中的项目：**LunexSU** 与 **NekoKEM**。项目说明、关于页及联系方式可在源文件中维护。
 
 ## 本地开发
 
@@ -23,7 +23,7 @@ pnpm build
 pnpm preview --host 127.0.0.1 --port 4321 --ignore-lock
 ```
 
-打开 http://127.0.0.1:4321 。Windows 可使用 `pnpm.cmd`。开发模式会显示上游草稿演示文章，生产构建只发布两篇个人项目文章。验收和截图以生产预览为准。
+打开 http://127.0.0.1:4321 。Windows 可使用 `pnpm.cmd`。开发模式会显示上游草稿演示文章，生产构建只发布个人文章（两篇项目介绍和一篇短篇）。验收和截图以生产预览为准。
 
 ## 浏览器验收
 
@@ -41,20 +41,19 @@ pnpm test:personal
 - `src/config/profileConfig.ts`：头像、简介、GitHub 与邮箱。
 - `src/data/projects.ts`：两个项目卡片。
 - `src/content/posts/nekokem.md`、`lunexsu.md`：项目文章。
+- `src/content/posts/im-tux.md`：短篇《I'm Tux. I Wanna Be Root.》，署名 shixiaoshi。
 - `src/content/spec/about.md`：关于页与图片来源。
 - `src/config/sidebarConfig.ts`：侧栏组件。
 - `ASSET_SOURCES.md`：素材来源、主题许可证与待核实授权。
 
 评论、音乐、访问追踪及示例功能页面已关闭，示例相册和音频不随本个人站分发。上游 Markdown 示例保留为草稿，以维持主题文档与语法清单的引用关系。
 
-## 发布边界
+## 发布
 
-此分支没有部署操作，不修改 main、Cloudflare、DNS 或邮件路由。`wrangler.jsonc` 仅准备静态输出目录 `dist`，保留原 Worker 名称，禁用 preview URLs 与 observability；没有自动部署工作流。`robots.txt` 允许全站抓取并指向 `https://www.shixiaoshi0417.com/` 的 sitemap，响应头不再带 noindex。
-
-现有 Workers 测试地址只是沿用原仓库配置，本次未验证其线上状态；正式域名未绑定。若未来发布，先确认图片使用许可及域名，再单独执行获授权的部署。
+正式地址是 `https://www.shixiaoshi0417.com/`。Cloudflare 已连接本仓库，`main` 有新提交就会自动构建并上线，改动请先走分支。`wrangler.jsonc` 指定静态输出目录 `dist` 和 Worker 名称，禁用 preview URLs 与 observability；仓库内没有 GitHub Actions 部署工作流。`robots.txt` 允许全站抓取并指向 `https://www.shixiaoshi0417.com/` 的 sitemap，响应头不再带 noindex。
 
 ## 版权
 
-Shirone 主题代码基于 MIT，保留原始 `LICENSE`、作者和主题署名，源版本为 `25fb1a817c579b87bbd2350ef4b4594131411624`。上游说明保存在 `README.shirone.md`。
+Shirone 主题代码基于 MIT，保留原始 `LICENSE`、作者和主题署名，源版本为 `ca1649d68ab8935cde8b6c843efb425dcc7f860c`（2.2.0）。上游说明保存在 `README.shirone.md`。
 
 MIT 不覆盖个人文章、头像、第三方插画、音乐或其他独立素材。个人内容未在本次迁移中另行授予开源许可证。庄方宜横幅的公开使用及再分发许可尚未核实，请参阅 `ASSET_SOURCES.md`。

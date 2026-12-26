@@ -5,7 +5,7 @@
 ## Shirone 主题
 
 - 来源：https://github.com/LyraVoid/Shirone
-- 基准提交：25fb1a817c579b87bbd2350ef4b4594131411624
+- 基准提交：ca1649d68ab8935cde8b6c843efb425dcc7f860c（2.2.0）
 - 主题代码：MIT，完整通知见根目录 LICENSE。保留主题作者署名。
 - 上游自带的字体及独立素材仍遵守各自许可；代码许可证不能自动授予图片使用权。
 

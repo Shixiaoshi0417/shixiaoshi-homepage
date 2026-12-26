@@ -4,10 +4,10 @@ export const projectsData: ProjectItem[] = [
 		key: "nekokem",
 		title: "NekoKEM",
 		summary:
-			"实验性跨平台文件加密工具，结合 X448 与 ML-KEM-1024，探索后量子混合加密。",
+			"实验性后量子混合加密工具，结合 X448 与 ML-KEM-1024，支持 Android、iOS 和桌面。",
 		category: "cryptography",
 		phase: "exploring",
-		technologies: ["Cryptography", "Post-quantum"],
+		technologies: ["Cryptography", "Post-quantum", "OpenSSL"],
 		icon: "material-symbols:lock-outline-rounded",
 		featured: true,
 		repository: "https://github.com/Shixiaoshi0417/NekoKEM",

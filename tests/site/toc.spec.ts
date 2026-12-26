@@ -46,12 +46,12 @@ test.describe("Site TOC", () => {
 				firstTop: first.getBoundingClientRect().top,
 			};
 		});
-		expect(initialBounds).not.toBeNull();
-		expect(initialBounds!.wrapperTop).toBeGreaterThanOrEqual(
-			initialBounds!.titleBottom,
+		if (!initialBounds) throw new Error("Missing sidebar TOC bounds");
+		expect(initialBounds.wrapperTop).toBeGreaterThanOrEqual(
+			initialBounds.titleBottom,
 		);
-		expect(initialBounds!.firstTop).toBeGreaterThanOrEqual(
-			initialBounds!.wrapperTop,
+		expect(initialBounds.firstTop).toBeGreaterThanOrEqual(
+			initialBounds.wrapperTop,
 		);
 
 		// 滚动到底部 → 高亮最后一个标题
@@ -59,6 +59,8 @@ test.describe("Site TOC", () => {
 			window.scrollTo(0, document.documentElement.scrollHeight),
 		);
 		await expect(active).toHaveText(/6\. Next Steps & Customization/);
+		await expect(active).toHaveAttribute("aria-current", "location");
+		await expect(page.locator('#toc [aria-current="location"]')).toHaveCount(1);
 
 		// 点击目录项 → 锚点定位 + 高亮切回
 		await page.click('#toc a[href="#1-creating-a-new-post"]');
@@ -128,5 +130,29 @@ test.describe("Site TOC", () => {
 
 		await items.last().click();
 		await expect(items.last()).toHaveClass(/m3-blog-toc__item--active/);
+	});
+
+	test("re-initialization does not stack anchor listeners", async ({
+		page,
+	}) => {
+		await page.goto("/posts/guide/", { waitUntil: "networkidle" });
+		await page.waitForFunction(() =>
+			Boolean(document.querySelector("#toc .m3-blog-toc__item")),
+		);
+		const item = page.locator("#toc .m3-blog-toc__item").first();
+		await item.click();
+		await page.waitForTimeout(300);
+
+		// 模拟受保护文章解密后的二次 init()：绑定不得叠加
+		await page.evaluate(() => {
+			const toc = document.querySelector("table-of-contents");
+			toc?.init?.();
+		});
+
+		const historyBefore = await page.evaluate(() => history.length);
+		await item.click();
+		await page.waitForTimeout(300);
+		const historyAfter = await page.evaluate(() => history.length);
+		expect(historyAfter - historyBefore).toBe(1);
 	});
 });
