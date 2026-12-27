@@ -305,7 +305,7 @@ Acked-by: Mum
 
 **Teacher:** Are you American?
 
-**Tux:** No, I'm from Taiwan.
+**Tux:** No, I'm from Taiwan, China.
 
 **Teacher:** Then why do you use American spelling?
 
